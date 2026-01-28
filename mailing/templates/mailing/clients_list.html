@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Список клиентов{% endblock %}
+
+{% block content %}
+<br>
+<div class="row">
+    {% if user.is_authenticated %}
+    <div class="col-sm-12 mb-5">
+        <a class="btn btn-secondary btn-lg" href="{% url 'mailing:client_create' %}">Добавить клиента</a>
+    </div>
+    {% endif %}
+</div>
+<table class="table">
+    <thead class="table-secondary">
+    <tr>
+        <th scope="col">Полное имя</th>
+        <th scope="col">Почта</th>
+        <th scope="col">Примечание</th>
+        <th scope="col">Ссылка</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for client in clients %}
+    <tr>
+        <th scope="row">{{ client.full_name }}</th>
+        <td>{{ client.email }}</td>
+        <td>{{ client.comment }}</td>
+
+        <td>
+            <a class="btn btn-outline-primary" href="{% url 'mailing:client_detail' client.pk %}">Подробнее</a>
+            {% if user.is_superuser or object.owner == user%}
+            <a class="btn btn-outline-primary" href="{% url 'mailing:client_update' client.pk %}">Изменить</a>
+            <a class="btn btn-outline-danger" href="{% url 'mailing:client_delete' client.pk %}">Удалить</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

@@ -1,13 +1,16 @@
 from django.db import models
 from django.utils import timezone
 
+from users.models import User
+
 
 class Client(models.Model):
     """ Класс, описывающий модель клиента(получателя рассылки). """
 
-    email = models.EmailField(unique=True) # Уникальный email
-    full_name = models.CharField(max_length=255) # Полное имя
-    comment = models.TextField(blank=True, null=True) # Комментарий (необязательное поле)
+    email = models.EmailField(unique=True, verbose_name='Электронная почта') # Уникальный email
+    full_name = models.CharField(max_length=255, verbose_name='Полное имя клиента') # Полное имя
+    comment = models.TextField(blank=True, null=True, verbose_name='Комментарий') # Комментарий (необязательное поле)
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True) # Владелец
 
     class Meta:
         verbose_name = "Клиент"
@@ -21,8 +24,10 @@ class Client(models.Model):
 class Message(models.Model):
     """ Класс, описывающий модель сообщения. """
 
-    subject = models.CharField(max_length=255, verbose_name='Тема сообщения')
-    body = models.TextField(verbose_name="Тело сообщения")
+    subject = models.CharField(max_length=255, verbose_name='Тема сообщения') # Тема сообщения
+    body = models.TextField(verbose_name='Тело сообщения') # Тело сообщения
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True) # Владелец
+
 
     class Meta:
         verbose_name = "Сообщение"
@@ -41,16 +46,40 @@ class Mailing(models.Model):
         ('completed', 'Завершена'),
     ]
 
-    subject = models.CharField(max_length=255)  # Тема рассылки
+    subject = models.CharField(max_length=255, verbose_name='Тема рассылки')  # Тема рассылки
     start_time = models.DateTimeField()  # Дата и время первой отправки
     end_time = models.DateTimeField()  # Дата и время окончания отправки
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='created')  # Статус рассылки
     message = models.ForeignKey(Message, on_delete=models.CASCADE)  # Сообщение для отправки
-    clients = models.ManyToManyField(Client, related_name='mailing')  # Получатели рассылки
+    recipients = models.ManyToManyField(Client, related_name='mailing')  # Получатели рассылки
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True) # Владелец
+
 
     class Meta:
         verbose_name = "Рассылка"
         verbose_name_plural = "Рассылки"
+
+    def __str__(self):
+        return self.subject
+
+    def update_status(self):
+        """Обновляет статус рассылки на основе текущего времени."""
+        now = timezone.now()
+        new_status = None
+
+        if now < self.start_time:
+            new_status = 'created'
+        elif self.start_time <= now <= self.end_time:
+            new_status = 'started'
+        else:
+            new_status = 'completed'
+
+        # Обновляем статус только если он изменился
+        if self.status != new_status:
+            self.status = new_status
+            Mailing.objects.filter(pk=self.pk).update(status=new_status)
+            # Обновляем поле status текущего объекта
+            self.status = new_status
 
 
 class Attempt(models.Model):
@@ -66,3 +95,9 @@ class Attempt(models.Model):
     attempt_time = models.DateTimeField(default=timezone.now)  # Дата и время попытки
     status = models.CharField(max_length=50, choices=STATUS_CHOICES)  # Статус
     server_response = models.TextField(null=True, blank=True)  # Ответ почтового сервера
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True) # Владелец
+
+    class Meta:
+        verbose_name = "Попытка"
+        verbose_name_plural = "Попытки"
+        ordering = ['-attempt_time',]
