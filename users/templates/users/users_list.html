@@ -16,9 +16,9 @@
         <th scope="row">{{ user.email }}</th>
         <td>
             <a class="btn btn-outline-primary" href="{% url 'users:user_detail' user.pk %}">Подробнее</a>
-            {% if user.is_superuser or user.is_staff == True %}
+
             <a class="btn btn-outline-primary" href="#">Заблокировать</a>
-            {% endif %}
+
         </td>
     </tr>
     {% endfor %}

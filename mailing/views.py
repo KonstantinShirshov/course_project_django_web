@@ -1,8 +1,15 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.cache import cache
+from django.http import HttpResponseForbidden
 from django.shortcuts import render
+from django.template.context_processors import request
 from django.urls import reverse_lazy
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.cache import cache_page
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
+from config.settings import CACHE_ENABLED
 from mailing.forms import ClientForm, MessageForm, MailingForm
 from mailing.models import Client, Mailing, Message, Attempt
 
@@ -21,13 +28,24 @@ def home(request):
     return render(request, 'mailing/home.html', context)
 
 
-class ClientListView(ListView):
+class ClientListView(LoginRequiredMixin, ListView):
     model = Client
     template_name = 'mailing/clients_list.html'
     context_object_name = 'clients'
 
+    # def get_queryset(self):
+    #     if not CACHE_ENABLED:
+    #         if self.request.user.is_moderator:
+    #             queryset = Client.objects.all()
+    #         else:
+    #             queryset = Client.objects.filter(owner=self.request.user)
+    #         return queryset
+    #     cache_key =
+    #     clients = cache.get_or_set(cache_key, lambda: Client.objects.filter(is_published=True), timeout=300)
+    #     return clients
 
-class ClientDetailView(DetailView):
+
+class ClientDetailView(LoginRequiredMixin, DetailView):
     model = Client
     template_name = 'mailing/client_detail.html'
     context_object_name = 'client'
@@ -45,20 +63,27 @@ class ClientCreateView(CreateView):
         return super().form_valid(form)
 
 
-class ClientUpdateView(UpdateView):
+class ClientUpdateView(LoginRequiredMixin, UpdateView):
     model = Client
     form_class = ClientForm
     template_name = 'mailing/client_form.html'
     success_url = reverse_lazy('mailing:clients_list')
 
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        if self.object.owner != request.user:
+            return HttpResponseForbidden("У вас нет прав для редактирования этого клиента.")
+        return super().post(request, *args, **kwargs)
 
-class ClientDeleteView(DeleteView):
+
+class ClientDeleteView(LoginRequiredMixin, DeleteView):
     model = Client
     template_name = 'mailing/client_confirm_delete.html'
     success_url = reverse_lazy('mailing:clients_list')
 
 
-class MessageListView(ListView):
+@method_decorator(cache_page(60*15), name='dispatch')
+class MessageListView(LoginRequiredMixin, ListView):
     model = Message
     template_name = 'mailing/messages_list.html'
     context_object_name = 'messages'
@@ -70,7 +95,7 @@ class MessageDetailView(DetailView):
     context_object_name = 'message'
 
 
-class MessageCreateView(CreateView):
+class MessageCreateView(LoginRequiredMixin, CreateView):
     model = Message
     form_class = MessageForm
     template_name = 'mailing/message_form.html'
@@ -82,24 +107,26 @@ class MessageCreateView(CreateView):
         return super().form_valid(form)
 
 
-class MessageUpdateView(UpdateView):
+class MessageUpdateView(LoginRequiredMixin, UpdateView):
     model = Message
     form_class = MessageForm
     template_name = 'mailing/message_form.html'
     success_url = reverse_lazy('mailing:messages_list')
 
 
-class MessageDeleteView(DeleteView):
+class MessageDeleteView(LoginRequiredMixin, DeleteView):
     model = Message
     template_name = 'mailing/message_confirm_delete.html'
     success_url = reverse_lazy('mailing:messages_list')
 
-class MailingListView(ListView):
+
+class MailingListView(LoginRequiredMixin, ListView):
     model = Mailing
     template_name = 'mailing/mailings_list.html'
     context_object_name = 'mailings'
 
-class MailingDetailView(DetailView):
+
+class MailingDetailView(LoginRequiredMixin, DetailView):
     model = Mailing
     template_name = 'mailing/mailing_detail.html'
     context_object_name = 'mailing'
@@ -110,7 +137,7 @@ class MailingDetailView(DetailView):
         return obj
 
 
-class MailingCreateView(CreateView):
+class MailingCreateView(LoginRequiredMixin, CreateView):
     model = Mailing
     form_class = MailingForm
     template_name = 'mailing/mailing_form.html'
@@ -121,29 +148,30 @@ class MailingCreateView(CreateView):
         form.instance.owner = self.request.user
         return super().form_valid(form)
 
-class MailingUpdateView(UpdateView):
+
+class MailingUpdateView(LoginRequiredMixin, UpdateView):
     model = Mailing
     form_class = MailingForm
     template_name = 'mailing/mailing_form.html'
     success_url = reverse_lazy('mailing:mailings_list')
 
-class MailingDeleteView(DeleteView):
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        if self.object.owner != request.user:
+            return HttpResponseForbidden("У вас нет прав для редактирования этой рассылки.")
+        return super().post(request, *args, **kwargs)
+
+
+class MailingDeleteView(LoginRequiredMixin, DeleteView):
     model = Mailing
     template_name = 'mailing/mailing_confirm_delete.html'
     success_url = reverse_lazy('mailing:mailings_list')
 
-# class SendingMail(View):
-#
-#     def post(self, request):
-#         recipients = Client.get_oblect().all()
-#
-#         pass
 
-class AttemptListView(ListView):
+class AttemptListView(LoginRequiredMixin, ListView):
     """Представление для списка попыток рассылок"""
 
     model = Attempt
-
 
     def get_queryset(self, *args, **kwargs):
         queryset = super().get_queryset(*args, **kwargs)
