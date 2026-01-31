@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<br>
+
+<table class="table">
+    <thead class="table-secondary">
+    <tr>
+        <th scope="col">Рассылка</th>
+        <th scope="col">Время</th>
+        <th scope="col">Получатель</th>
+        <th scope="col">Статус</th>
+        <th scope="col">Ответ сервера</th>
+    </tr>
+    </thead>
+    <tbody>
+
+
+    {% for attempt in attempts %}
+    <tr>
+        <th scope="row">{{ attempt.mailing }}</th>
+        <td>{{ attempt.attempt_time }}</td>
+        <td>{{ attempt.client }}</td>
+
+        {% if attempt.status == 'Успешно' %}
+        <td class="text-primary">Успешно</td>
+        {% else %}
+        <td class="text-success">Не успешно</td>
+        {% endif %}
+        <td>{{ attempt.server_response }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

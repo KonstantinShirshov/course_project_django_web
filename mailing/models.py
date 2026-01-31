@@ -16,6 +16,9 @@ class Client(models.Model):
         verbose_name = "Клиент"
         verbose_name_plural = "Клиенты"
         ordering = ["email", "full_name", "comment"]
+        permissions = [
+            ("view_all_clients", "Может просматривать всех клиентов"),
+        ]
 
     def __str__(self):
         return self.full_name
@@ -33,6 +36,9 @@ class Message(models.Model):
         verbose_name = "Сообщение"
         verbose_name_plural = "Сообщения"
         ordering = ["subject"]
+        permissions = [
+            ("view_all_messages", "Может просматривать все сообщения"),
+        ]
 
     def __str__(self):
         return self.subject
@@ -58,6 +64,10 @@ class Mailing(models.Model):
     class Meta:
         verbose_name = "Рассылка"
         verbose_name_plural = "Рассылки"
+        permissions = [
+            ("view_all_mailings", "Может просматривать все рассылки"),
+            ("disable_mailing", "Может отключать рассылки"),
+        ]
 
     def __str__(self):
         return self.subject
@@ -93,6 +103,7 @@ class Attempt(models.Model):
     mailing = models.ForeignKey(Mailing, on_delete=models.CASCADE,
                                 related_name='attempts')  # Внешний ключ на рассылку
     attempt_time = models.DateTimeField(default=timezone.now)  # Дата и время попытки
+    client = models.ForeignKey(Client, on_delete=models.CASCADE, verbose_name='Получатель', null=True, blank=True)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES)  # Статус
     server_response = models.TextField(null=True, blank=True)  # Ответ почтового сервера
     owner = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True) # Владелец
@@ -101,3 +112,6 @@ class Attempt(models.Model):
         verbose_name = "Попытка"
         verbose_name_plural = "Попытки"
         ordering = ['-attempt_time',]
+        permissions = [
+            ("view_all_attempts", "Может просматривать все попытки"),
+        ]

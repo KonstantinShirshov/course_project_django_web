@@ -11,14 +11,11 @@
     </tr>
     </thead>
     <tbody>
-    {% for client in clients %}
+    {% for user in users %}
     <tr>
         <th scope="row">{{ user.email }}</th>
         <td>
             <a class="btn btn-outline-primary" href="{% url 'users:user_detail' user.pk %}">Подробнее</a>
-
-            <a class="btn btn-outline-primary" href="#">Заблокировать</a>
-
         </td>
     </tr>
     {% endfor %}

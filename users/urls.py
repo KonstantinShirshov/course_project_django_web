@@ -1,7 +1,9 @@
 from  django.urls import path
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.views import LoginView, LogoutView
-from .views import RegisterView
+
+from .forms import UserModeratorForm
+from .views import RegisterView, UserListView, UserDetailView, UserModeratorView
 from users.apps import UsersConfig
 
 app_name = UsersConfig.name
@@ -14,4 +16,7 @@ urlpatterns = [
     path('password-reset/done/', auth_views.PasswordResetDoneView.as_view(), name='password_reset_done'),
     path('password-reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(), name='password_reset_confirm'),
     path('password-reset/complete/', auth_views.PasswordResetCompleteView.as_view(), name='password_reset_complete'),
+    path('users/', UserListView.as_view(), name='users_list'),
+    path('user/<int:pk>/', UserDetailView.as_view(), name='user_detail'),
+    path('user/<int:pk>/block/', UserModeratorView.as_view(), name='block_user'),
 ]

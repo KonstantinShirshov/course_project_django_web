@@ -9,8 +9,10 @@
         <div class="card-body">
             <p class="card-text">Почта: {{ client.email }}</p>
             <p class="card-text">Комментарий: {{ client.comment }}</p>
+            {% if user.is_authenticated and user.groups.all.0.name != 'Модераторы' %}
             <a class="btn btn-primary" href="{% url 'mailing:client_update' client.pk %}" role="button">Редактировать</a>
             <a class="btn btn-primary" href="{% url 'mailing:client_delete' client.pk %}" role="button">Удалить</a>
+            {% endif %}
             <a class="btn btn-primary" href="{% url 'mailing:clients_list' %}" role="button">Назад</a>
         </div>
     </div>

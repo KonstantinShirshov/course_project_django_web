@@ -10,8 +10,11 @@
             <p class="card-text">"Почта: {{ user.email }}</p>
             <p class="card-text">Телефон: {{ user.phone }}</p>
             <p class="card-text">Страна: {{ user.country }}</p>
-            <a class="btn btn-primary" href="#" role="button">Заблокировать</a>
-            <a class="btn btn-primary" href="{% url 'mailing:users_list' %}" role="button">Назад</a>
+            <form method="post" action="{% url 'users:block_user' user.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Заблокировать</button>
+            </form>
+            <a class="btn btn-primary" href="{% url 'users:users_list' %}" role="button">Назад</a>
         </div>
     </div>
 </div>

@@ -4,7 +4,7 @@
 
 <br>
 <div class="row">
-    {% if user.is_authenticated %}
+    {% if user.is_authenticated and user.groups.all.0.name != 'Модераторы' %}
     <div class="col-sm-12 mb-5">
         <a class="btn btn-secondary btn-lg" href="{% url 'mailing:mailing_create' %}">Добавить рассылку</a>
     </div>
@@ -34,7 +34,7 @@
             {% endif %}
 
             <a class="btn btn-outline-primary" href="{% url 'mailing:mailing_detail' mailing.pk %}">Подробнее</a>
-            {% if user.is_superuser or object.owner == user%}
+            {% if user.is_superuser or mailing.owner == user %}
             <a class="btn btn-outline-primary" href="{% url 'mailing:mailing_update' mailing.pk %}">Изменить</a>
             <a class="btn btn-outline-danger" href="{% url 'mailing:mailing_delete' mailing.pk %}">Удалить</a>
             {% endif %}
@@ -43,3 +43,30 @@
 </div>
 {% endfor %}
 {% endblock %}
+
+html
+{% for mailing in mailings %}
+    <div class="mailing-item">
+        <h3>{{ mailing.subject }}</h3>
+        <p>Статус: {{ mailing.get_status_display }}</p>
+        <p>Владелец: {{ mailing.owner.email }}</p>
+
+        {% if request.user == mailing.owner %}
+            <!-- Кнопки для владельца -->
+            <a href="{% url 'mailing:mailing_update' mailing.pk %}">Редактировать</a>
+            <a href="{% url 'mailing:mailing_delete' mailing.pk %}">Удалить</a>
+        {% endif %}
+
+        {% if user.is_staff %}
+            <!-- Кнопки для менеджера -->
+            {% if mailing.is_active %}
+                <form method="post" action="{% url 'mailing:mailing_disable' mailing.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">Отключить</button>
+                </form>
+            {% else %}
+                <span>Отключена менеджером</span>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endfor %}

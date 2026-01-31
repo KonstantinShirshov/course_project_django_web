@@ -24,7 +24,10 @@ urlpatterns =[
     path('mailing/new/', views.MailingCreateView.as_view(), name='mailing_create'),
     path('mailing/<int:pk>/edit/', views.MailingUpdateView.as_view(), name='mailing_update'),
     path('mailing/<int:pk>/delete/', views.MailingDeleteView.as_view(), name='mailing_delete'),
+    path('mailing/<int:mailing_id>/send/', views.send_mailing, name='send_mailing'),
 
+    path('attempts/', views.AttemptListView.as_view(), name='attempts_list'),
+    path('statistics/', views.statistics, name='statistics'),
 
 
 ]

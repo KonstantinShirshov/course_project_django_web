@@ -9,8 +9,10 @@
         <div class="card-body">
             <p class="card-text">Тема: {{ message.subject }}</p>
             <p class="card-text">Содержимое: {{ message.body|truncatechars:100 }}</p>
+            {% if user.is_authenticated and user.groups.all.0.name != 'Модераторы' %}
             <a class="btn btn-primary" href="{% url 'mailing:message_update' message.pk %}" role="button">Редактировать</a>
             <a class="btn btn-primary" href="{% url 'mailing:message_delete' message.pk %}" role="button">Удалить</a>
+            {% endif %}
             <a class="btn btn-primary" href="{% url 'mailing:messages_list' %}" role="button">Назад</a>
         </div>
     </div>

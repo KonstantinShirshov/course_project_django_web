@@ -14,3 +14,9 @@ class UserRegisterForm(forms.ModelForm):
         if commit:
             user.save()
         return user
+
+class UserModeratorForm(forms.ModelForm):
+
+    class Meta:
+        model = User
+        fields = ['is_active']
