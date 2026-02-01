@@ -5,12 +5,20 @@ from users.models import User
 
 
 class Client(models.Model):
-    """ Класс, описывающий модель клиента(получателя рассылки). """
+    """Класс, описывающий модель клиента(получателя рассылки)."""
 
-    email = models.EmailField(unique=True, verbose_name='Электронная почта') # Уникальный email
-    full_name = models.CharField(max_length=255, verbose_name='Полное имя клиента') # Полное имя
-    comment = models.TextField(blank=True, null=True, verbose_name='Комментарий') # Комментарий (необязательное поле)
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True) # Владелец
+    email = models.EmailField(
+        unique=True, verbose_name="Электронная почта"
+    )  # Уникальный email
+    full_name = models.CharField(
+        max_length=255, verbose_name="Полное имя клиента"
+    )  # Полное имя
+    comment = models.TextField(
+        blank=True, null=True, verbose_name="Комментарий"
+    )  # Комментарий (необязательное поле)
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, blank=True, null=True
+    )  # Владелец
 
     class Meta:
         verbose_name = "Клиент"
@@ -25,12 +33,15 @@ class Client(models.Model):
 
 
 class Message(models.Model):
-    """ Класс, описывающий модель сообщения. """
+    """Класс, описывающий модель сообщения."""
 
-    subject = models.CharField(max_length=255, verbose_name='Тема сообщения') # Тема сообщения
-    body = models.TextField(verbose_name='Тело сообщения') # Тело сообщения
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True) # Владелец
-
+    subject = models.CharField(
+        max_length=255, verbose_name="Тема сообщения"
+    )  # Тема сообщения
+    body = models.TextField(verbose_name="Тело сообщения")  # Тело сообщения
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, blank=True, null=True
+    )  # Владелец
 
     class Meta:
         verbose_name = "Сообщение"
@@ -43,23 +54,33 @@ class Message(models.Model):
     def __str__(self):
         return self.subject
 
+
 class Mailing(models.Model):
-    """ Класс, описывающий модель рассылки. """
+    """Класс, описывающий модель рассылки."""
 
     STATUS_CHOICES = [
-        ('created', 'Создана'),
-        ('started', 'Запущена'),
-        ('completed', 'Завершена'),
+        ("created", "Создана"),
+        ("started", "Запущена"),
+        ("completed", "Завершена"),
     ]
 
-    subject = models.CharField(max_length=255, verbose_name='Тема рассылки')  # Тема рассылки
+    subject = models.CharField(
+        max_length=255, verbose_name="Тема рассылки"
+    )  # Тема рассылки
     start_time = models.DateTimeField()  # Дата и время первой отправки
     end_time = models.DateTimeField()  # Дата и время окончания отправки
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='created')  # Статус рассылки
-    message = models.ForeignKey(Message, on_delete=models.CASCADE)  # Сообщение для отправки
-    recipients = models.ManyToManyField(Client, related_name='mailing')  # Получатели рассылки
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True) # Владелец
-
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default="created"
+    )  # Статус рассылки
+    message = models.ForeignKey(
+        Message, on_delete=models.CASCADE
+    )  # Сообщение для отправки
+    recipients = models.ManyToManyField(
+        Client, related_name="mailing"
+    )  # Получатели рассылки
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, blank=True, null=True
+    )  # Владелец
 
     class Meta:
         verbose_name = "Рассылка"
@@ -78,11 +99,11 @@ class Mailing(models.Model):
         new_status = None
 
         if now < self.start_time:
-            new_status = 'created'
+            new_status = "created"
         elif self.start_time <= now <= self.end_time:
-            new_status = 'started'
+            new_status = "started"
         else:
-            new_status = 'completed'
+            new_status = "completed"
 
         # Обновляем статус только если он изменился
         if self.status != new_status:
@@ -93,25 +114,36 @@ class Mailing(models.Model):
 
 
 class Attempt(models.Model):
-    """ Класс, описывающий модель попытки рассылки. """
+    """Класс, описывающий модель попытки рассылки."""
 
     STATUS_CHOICES = [
-        ('Успешно', 'Успешно'),
-        ('Не успешно', 'Не успешно'),
+        ("Успешно", "Успешно"),
+        ("Не успешно", "Не успешно"),
     ]
 
-    mailing = models.ForeignKey(Mailing, on_delete=models.CASCADE,
-                                related_name='attempts')  # Внешний ключ на рассылку
+    mailing = models.ForeignKey(
+        Mailing, on_delete=models.CASCADE, related_name="attempts"
+    )  # Внешний ключ на рассылку
     attempt_time = models.DateTimeField(default=timezone.now)  # Дата и время попытки
-    client = models.ForeignKey(Client, on_delete=models.CASCADE, verbose_name='Получатель', null=True, blank=True)
+    client = models.ForeignKey(
+        Client,
+        on_delete=models.CASCADE,
+        verbose_name="Получатель",
+        null=True,
+        blank=True,
+    )
     status = models.CharField(max_length=50, choices=STATUS_CHOICES)  # Статус
     server_response = models.TextField(null=True, blank=True)  # Ответ почтового сервера
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True) # Владелец
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE, blank=True, null=True
+    )  # Владелец
 
     class Meta:
         verbose_name = "Попытка"
         verbose_name_plural = "Попытки"
-        ordering = ['-attempt_time',]
+        ordering = [
+            "-attempt_time",
+        ]
         permissions = [
             ("view_all_attempts", "Может просматривать все попытки"),
         ]

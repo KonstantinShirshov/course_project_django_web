@@ -6,17 +6,21 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('mailing', '0002_rename_clients_mailing_recipients'),
+        ("mailing", "0002_rename_clients_mailing_recipients"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='attempt',
-            options={'ordering': ['-attempt_time'], 'verbose_name': 'Попытка', 'verbose_name_plural': 'Попытки'},
+            name="attempt",
+            options={
+                "ordering": ["-attempt_time"],
+                "verbose_name": "Попытка",
+                "verbose_name_plural": "Попытки",
+            },
         ),
         migrations.AlterField(
-            model_name='mailing',
-            name='subject',
-            field=models.CharField(max_length=255, verbose_name='Тема рассылки'),
+            model_name="mailing",
+            name="subject",
+            field=models.CharField(max_length=255, verbose_name="Тема рассылки"),
         ),
     ]

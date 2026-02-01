@@ -6,24 +6,52 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('mailing', '0004_attempt_owner_client_owner_mailing_owner_and_more'),
+        ("mailing", "0004_attempt_owner_client_owner_mailing_owner_and_more"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='attempt',
-            options={'ordering': ['-attempt_time'], 'permissions': [('view_all_attempts', 'Может просматривать все попытки')], 'verbose_name': 'Попытка', 'verbose_name_plural': 'Попытки'},
+            name="attempt",
+            options={
+                "ordering": ["-attempt_time"],
+                "permissions": [
+                    ("view_all_attempts", "Может просматривать все попытки")
+                ],
+                "verbose_name": "Попытка",
+                "verbose_name_plural": "Попытки",
+            },
         ),
         migrations.AlterModelOptions(
-            name='client',
-            options={'ordering': ['email', 'full_name', 'comment'], 'permissions': [('view_all_clients', 'Может просматривать всех клиентов')], 'verbose_name': 'Клиент', 'verbose_name_plural': 'Клиенты'},
+            name="client",
+            options={
+                "ordering": ["email", "full_name", "comment"],
+                "permissions": [
+                    ("view_all_clients", "Может просматривать всех клиентов")
+                ],
+                "verbose_name": "Клиент",
+                "verbose_name_plural": "Клиенты",
+            },
         ),
         migrations.AlterModelOptions(
-            name='mailing',
-            options={'permissions': [('view_all_mailings', 'Может просматривать все рассылки'), ('disable_mailing', 'Может отключать рассылки')], 'verbose_name': 'Рассылка', 'verbose_name_plural': 'Рассылки'},
+            name="mailing",
+            options={
+                "permissions": [
+                    ("view_all_mailings", "Может просматривать все рассылки"),
+                    ("disable_mailing", "Может отключать рассылки"),
+                ],
+                "verbose_name": "Рассылка",
+                "verbose_name_plural": "Рассылки",
+            },
         ),
         migrations.AlterModelOptions(
-            name='message',
-            options={'ordering': ['subject'], 'permissions': [('view_all_messages', 'Может просматривать все сообщения')], 'verbose_name': 'Сообщение', 'verbose_name_plural': 'Сообщения'},
+            name="message",
+            options={
+                "ordering": ["subject"],
+                "permissions": [
+                    ("view_all_messages", "Может просматривать все сообщения")
+                ],
+                "verbose_name": "Сообщение",
+                "verbose_name_plural": "Сообщения",
+            },
         ),
     ]
