@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Информация о пользователе{% endblock %}
+{% block content %}
+<div class="col-sm-4 mb-3 mb-sm-0">
+    <div class="card">
+        <div class="card-header text-bg-secondary">
+            <h5 class="card-title text-center">{{ users.avatar }}</h5>
+        </div>
+        <div class="card-body">
+            <p class="card-text">"Почта: {{ user.email }}</p>
+            <p class="card-text">Телефон: {{ user.phone }}</p>
+            <p class="card-text">Страна: {{ user.country }}</p>
+            <form method="post" action="{% url 'users:block_user' user.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Заблокировать</button>
+            </form>
+            <a class="btn btn-primary" href="{% url 'users:users_list' %}" role="button">Назад</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

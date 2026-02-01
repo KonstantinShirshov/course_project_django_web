@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Список сообщений{% endblock %}
+
+{% block content %}
+<br>
+<div class="row">
+    {% if user.is_authenticated and user.groups.all.0.name != 'Модераторы' %}
+    <div class="col-sm-12 mb-5">
+        <a class="btn btn-secondary btn-lg" href="{% url 'mailing:message_create' %}">Добавить сообщение</a>
+    </div>
+    {% endif %}
+</div>
+<table class="table">
+    <thead class="table-secondary">
+    <tr>
+        <th scope="col">Тема сообщения</th>
+        <th scope="col">Тело сообщения</th>
+        <th scope="col">Ссылка</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for message in messages %}
+    <tr>
+        <th scope="row">{{ message.subject }}</th>
+        <td>{{ message.body }}</td>
+        <td>
+            <a class="btn btn-outline-primary" href="{% url 'mailing:message_detail' message.pk %}">Подробнее</a>
+            {% if user.is_superuser or message.owner == user %}
+            <a class="btn btn-outline-primary" href="{% url 'mailing:message_update' message.pk %}">Изменить</a>
+            <a class="btn btn-outline-danger" href="{% url 'mailing:message_delete' message.pk %}">Удалить</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

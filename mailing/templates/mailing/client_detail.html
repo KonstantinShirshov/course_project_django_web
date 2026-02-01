@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Информация о клиенте{% endblock %}
+{% block content %}
+<div class="col-sm-4 mb-3 mb-sm-0">
+    <div class="card">
+        <div class="card-header text-bg-secondary">
+            <h5 class="card-title text-center">{{ client.full_name }}</h5>
+        </div>
+        <div class="card-body">
+            <p class="card-text">Почта: {{ client.email }}</p>
+            <p class="card-text">Комментарий: {{ client.comment }}</p>
+            {% if user.is_authenticated and user.groups.all.0.name != 'Модераторы' %}
+            <a class="btn btn-primary" href="{% url 'mailing:client_update' client.pk %}" role="button">Редактировать</a>
+            <a class="btn btn-primary" href="{% url 'mailing:client_delete' client.pk %}" role="button">Удалить</a>
+            {% endif %}
+            <a class="btn btn-primary" href="{% url 'mailing:clients_list' %}" role="button">Назад</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

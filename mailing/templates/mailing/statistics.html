@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Статистика рассылок пользователя{% endblock %}
+{% block content %}
+<h1>Статистика рассылок пользователя</h1>
+
+<p>Количество успешных попыток: {{ successful_attempts }}</p>
+<p>Количество неуспешных попыток: {{ failed_attempts }}</p>
+<p>Общее количество отправленных сообщений: {{ total_messages_sent }}</p>
+{% endblock %}
